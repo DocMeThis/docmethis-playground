@@ -19,6 +19,17 @@ The `main` branch is deliberately neutral: it is a small Python repository with
 no DocMeThis installation, workflow or configuration. Every tutorial starts
 there and builds the adoption story step by step.
 
+## Quickstart
+
+```bash
+git clone git@github.com:docmethis/docmethis-playground
+cd docmethis-playground
+git cherry-pick origin/setup/pyproject
+uv sync
+. .venv/bin/activate
+python -m docmethis_check --help
+```
+
 ## Prerequisites
 
 - Git
