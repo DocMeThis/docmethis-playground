@@ -1,0 +1,18 @@
+[tool.docmethis.check]
+check-mode = "regression"
+fail-on-warning = true
+no-cache = true
+annotation-placement = "precise"
+exclude-paths = ["tests/"]
+
+[tool.docmethis.fix]
+profile = "opencode_responses"
+policy-profile = "responses"
+docstring-language = "en"
+docstring-quote-style = "double"
+include-existing-docstrings = true
+max-concurrency = 1
+scope = "diff"
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"

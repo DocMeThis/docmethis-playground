@@ -1,0 +1,19 @@
+name: DocMeThis Fix
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  fix:
+    # Official Fix 0.1.3 workflow; this is the reference approved by Gateway.
+    uses: DocMeThis/docmethis-fix/.github/workflows/fix.yml@f1f8d6bae437c5fb8c449bb7b882a0d60b7f993d
+    permissions:
+      contents: read
+      id-token: write
+    secrets:
+      DOCMETHIS_FIX_API_KEY: ${{ secrets.DOCMETHIS_FIX_API_KEY }}
+      LLM_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
