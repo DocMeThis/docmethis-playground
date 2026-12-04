@@ -28,6 +28,7 @@ class Order:
     sku: str
     quantity: int
     total_cents: int
+    currency: str
 
 
 def create_order(
@@ -35,6 +36,7 @@ def create_order(
     sku: str,
     quantity: int,
     discount_code: str | None = None,
+    currency: str = "euro",
 ) -> Order:
     """Create an order after checking stock and price.
 
@@ -73,7 +75,7 @@ def create_order(
     if quantity > product.stock:
         raise OutOfStockError(f"Only {product.stock} unit(s) available")
     total_cents = calculate_total(product.price_cents, quantity, discount_code)
-    return Order(sku=product.sku, quantity=quantity, total_cents=total_cents)
+    return Order(sku=product.sku, quantity=quantity, total_cents=total_cents, currency=currency)
 
 
 def place_order(

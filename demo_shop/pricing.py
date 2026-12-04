@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 
-def calculate_total(price_cents: int, quantity: int, discount_code: str | None = None) -> int:
+def calculate_total(
+    price_cents: int, quantity: int, discount_code: str | None = None
+) -> int:
     """Calculate an order total in cents.
 
     Parameters
@@ -30,6 +32,8 @@ def calculate_total(price_cents: int, quantity: int, discount_code: str | None =
         raise ValueError("price cannot be negative")
     if quantity <= 0:
         raise ValueError("quantity must be positive")
+    if not isinstance(discount_code, str):
+        raise TypeError("discount_code must be an str")
 
     subtotal = price_cents * quantity
     discount = _read_discount(discount_code or "")
