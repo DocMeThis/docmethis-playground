@@ -122,11 +122,15 @@ DocMeThis observable during the tutorial.
 
 ## Fix access
 
+For the Fix 0.1.3 GitHub App smoke on `setup/github-app-0.1.3`, follow
+[`docs/github-app-smoke.md`](docs/github-app-smoke.md). Publish that setup branch
+before opening the internal test PR so its API configuration is in the PR base.
+
 The public `docmethis-fix` repository contains the client integration and
 documentation, not the private runtime. Fix tutorials therefore require:
 
 - an activated Fix account and Gateway access;
-- the private runtime release and distribution credentials;
+- the private runtime release installed from `https://pkg.docmethis.com`;
 - the Gateway API key file;
 - a provider API key stored in the environment variable selected by the API profile;
 - a model supported by the selected provider and runtime release.
@@ -134,4 +138,3 @@ documentation, not the private runtime. Fix tutorials therefore require:
 `--preview` still contacts Gateway and the LLM. It is not an offline mode and
 does not write or commit the generated patch. Never share a `--debug` output;
 it can contain prompts and source code.
-
