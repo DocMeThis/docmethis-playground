@@ -6,10 +6,9 @@ branch. This tutorial builds one workflow with two trust boundaries:
 - Fix may write to a feature branch after a push;
 - Check runs read-only on pull requests and remains the merge gate.
 
-The public `docmethis-fix` repository does not ship the private Fix runtime. The
-event split and security shape below are complete, but its authenticated
-runtime-install step must come from the private release contract for the account
-and version being used.
+The public `docmethis-fix` repository does not ship the private Fix runtime. This
+tutorial installs the pinned package from `https://pkg.docmethis.com`; the source
+repository is not used by the consumer workflow.
 
 ## Prepare The Fix Configuration
 
@@ -27,11 +26,10 @@ Inspect `.github/docmethis-fix/`. Replace the placeholder model with one support
 by the selected private runtime. Keep the following values in GitHub secret or
 variable storage, never in the repository:
 
-- `DOCMETHIS_FIX_DISTRIBUTION_TOKEN` secret for the private runtime distribution;
 - `DOCMETHIS_FIX_API_KEY` secret for Gateway;
 - `ANTHROPIC_API_KEY` secret for the selected provider;
-- `DOCMETHIS_FIX_RUNTIME_SHA` variable containing the full runtime commit SHA;
-- `DOCMETHIS_FIX_ARTIFACT_SHA256` variable containing the matching artifact digest.
+- the private `docmethis-fix==0.1.0` package is resolved from
+  `https://pkg.docmethis.com`.
 
 Do not cherry-pick `origin/setup/github-check`: the Check job is built into the
 mixed workflow below.
@@ -76,21 +74,20 @@ jobs:
           persist-credentials: false
           ref: ${{ github.ref_name }}
 
-      - name: Pin the private Fix runtime
-        env:
-          DOCMETHIS_FIX_DISTRIBUTION_TOKEN: ${{ secrets.DOCMETHIS_FIX_DISTRIBUTION_TOKEN }}
-          DOCMETHIS_FIX_RUNTIME_SHA: ${{ vars.DOCMETHIS_FIX_RUNTIME_SHA }}
-          DOCMETHIS_FIX_ARTIFACT_SHA256: ${{ vars.DOCMETHIS_FIX_ARTIFACT_SHA256 }}
+      - name: Install private Fix runtime
         run: |
           set -euo pipefail
-          test -n "$DOCMETHIS_FIX_DISTRIBUTION_TOKEN"
-          [[ "$DOCMETHIS_FIX_RUNTIME_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$DOCMETHIS_FIX_ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s\n' 'Private runtime installation is release-channel specific.'
-          printf 'Runtime commit SHA: %s\n' "$DOCMETHIS_FIX_RUNTIME_SHA"
-          printf 'Artifact SHA-256: %s\n' "$DOCMETHIS_FIX_ARTIFACT_SHA256"
-          printf '%s\n' 'Replace this step with the authenticated installer before enabling Fix.'
-          exit 1
+          venv="$RUNNER_TEMP/docmethis-fix-venv"
+          python -m venv "$venv"
+          "$venv/bin/python" -m pip install --upgrade pip
+          "$venv/bin/python" -m pip install \
+            --disable-pip-version-check \
+            --no-cache-dir \
+            --index-url https://pkg.docmethis.com \
+            --extra-index-url https://pypi.org/simple \
+            --only-binary=:all: \
+            docmethis-fix==0.1.0
+          echo "FIX_PYTHON=$venv/bin/python" >> "$GITHUB_ENV"
 
       - name: Prepare the Gateway key
         env:
@@ -171,7 +168,7 @@ The security boundary is intentional:
 - Fix never runs on `pull_request`, so fork code cannot receive Fix secrets;
 - Check uses read-only permissions and no private credentials;
 - the workflow does not use `pull_request_target`;
-- the Check action and private Fix runtime are immutable references;
+- the Check action is immutable and Fix is installed as an exact package version;
 - a Fix-generated commit causes Check to run again on the pull request.
 
 ## Exercise The Workflow
