@@ -1,0 +1,31 @@
+name: DocMeThis Check
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docmethis-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docstrings:
+    name: Check documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the source commit with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Run DocMeThis Check
+        uses: DocMeThis/docmethis-check@25c515067f2eac9064c49d0ea4efee3d3ab9f5e2 # 0.2.0
+        with:
+          project-path: .
+          git-diff: ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
