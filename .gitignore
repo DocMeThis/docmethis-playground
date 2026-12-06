@@ -13,3 +13,7 @@ secrets/
 *.secret
 dist/
 build/
+.docmethis/
+/rapport.json
+/fix-result.json
+/fix.patch
