@@ -26,7 +26,9 @@ def calculate_total(
     ------
     ValueError
         If the price or quantity is negative, or if the quantity is zero.
-
+    TypeError
+        Raised when not isinstance(discount_code, str). Observed message: "discount_code
+        must be an str".
     """
     if price_cents < 0:
         raise ValueError("price cannot be negative")

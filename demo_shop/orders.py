@@ -22,7 +22,8 @@ class Order:
         Number of units ordered.
     total_cents : int
         Total amount charged in cents.
-
+    currency : str
+        Stores the currency associated with the accepted order.
     """
 
     sku: str
@@ -51,6 +52,10 @@ def create_order(
     discount_code : str | None, optional
         Optional discount code passed to the pricing rules.
 
+    currency : str = 'euro'
+        Sets the currency value stored on the returned Order; if omitted, the Order
+        receives "euro".
+
     Returns
     -------
     Order
@@ -64,7 +69,6 @@ def create_order(
         If the requested quantity is not available.
     ValueError
         If the quantity is not positive.
-
     """
     try:
         product = catalog.find(sku)
